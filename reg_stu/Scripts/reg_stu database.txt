@@ -1,0 +1,101 @@
+reg_stu
+------------------------------
+conn sys as sysdba
+------------------------
+create user reg identified by k;
+grant unlimited tablespace to reg;
+grant all privileges to reg;
+
+-------------------
+create table students(
+stu_no number(6) primary key ,
+stu_name varchar2(50) not null ,
+stu_gender number(2) not null,
+stu_birthdate date ,
+stu_certificate number(2) ,
+stu_grad date ,
+stu_comm varchar2(50) not null  ,
+stu_average number(3) check (stu_average>=50) ,
+stu_img long raw ,
+stu_requir_major number references MAJORs(MAJOR_ID)
+);
+ALTER TABLE students_affairs ADD stu_img_aff long raw ;
+ALTER TABLE result_test ADD res_stu_no number(6) primary key  ;
+
+
+create table students_affairs(
+aff_stu_no number(6) primary key ,
+stu_no number(6) references students(stu_no),
+stu_comm varchar2(50) not null  ,
+stu_name varchar2(50) not null ,
+MAJOR_ID  number(6) references MAJORS(MAJOR_ID),
+COLLEGE_ID references COLLEGE(COLLEGE_ID),
+stu_img_aff long raw );
+
+create table result_test(
+res_stu_no number(6) primary key ,
+stu_no number(6) references students(stu_no),
+stu_name varchar2(50) not null,
+stu_average number(3) check (stu_average>=50),
+test_average number(3) check (test_average>=50),
+applied_major number ,
+acceptance_status varchar2(3) not null);
+
+
+create table users(
+user_no number(6) primary key,
+user_name varchar2(50) not null,
+password varchar2(10) not null,
+user_phone varchar2(15) ,
+user_privileges_level number(1));
+
+create table COLLEGE(
+ COLLEGE_ID number(6) PRIMARY KEY,
+ COLLEGE_name varchar2(50) not null,
+LOCATION VARCHAR2(100),
+ESTABLESHED_YEAR DATE);
+
+
+
+create table MAJORS(
+ MAJOR_ID number(6) PRIMARY KEY,
+ MAJOR_name varchar2(50) not null,
+COLLEGE_ID INT  references COLLEGE( COLLEGE_ID),
+ DURATION INT NOT NULL);
+
+ALTER TABLE  result_test modify applied_major number;
+
+-----------------
+TRIGGER:
+
+CREATE OR REPLACE TRIGGER TR_STUDENTS
+ BEFORE INSERT ON STUDENTS
+ FOR EACH ROW
+BEGIN   
+SELECT LPAD(LTRIM(RTRIM(TO_CHAR(MY_SEQUENCE.NEXTVAL))),6,'0')INTO:NEW.stu_no FROM DUAL;
+END;
+/
+
+insert into users values(1,'abd','k','735717710',1);
+insert into users values(2,'a','k','772008454',2);
+
+علي احمد ناجي حسن 
+
+-------------
+select to_char(stu_gender) stu_gender from students;
+SELECT
+	STU_GENDER
+	        CASE 
+		WHEN STU_GENDER=1 THEN 'ÐßÑ'
+            WHEN STU_GENDER=2 THEN 'ÇäËì'
+END AS TU_GENDER FROM STUDENTS;
+
+BEGIN
+    IF :stu_data_query_b.stu_gender = 1 THEN
+       :stu_data_query_b.TU_GENDER := 'ÐßÑ ';
+    ELSIF :stu_data_query_b.tu_gender = 2 THEN
+        :stu_data_query_b.tu_gender := 'ÇäËì';
+    ELSE
+        :stu_data_query_b.tu_gender := 'ÛíÑ ãÚÑÝ';
+    END IF;
+END;

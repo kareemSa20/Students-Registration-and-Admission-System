@@ -1,0 +1,31 @@
+Begin
+	if :user_name is null then
+		message('please enter a user name ');
+		message('please enter a user name ');
+			raise form_trigger_failure;
+	end if;
+		if :password is null then
+		message('please enter a password ');
+			message('please enter password ');
+			raise form_trigger_failure;
+		end if;
+		
+		select user_name 
+		into :global.user_name
+		 from users
+		  where user_name = :user_name and password = :password;
+		new_form('C:\Users\cmc\Desktop\DataBase\main.fmx');
+		Exception 
+			when no_data_found then
+			:global.count := :global.count+1;
+			if :global.count<3 then
+					message('Wrong user name or password ');
+					message('Wrong user name or password ');
+		else
+				message('Wrong data 3 times ');
+				message('Wrong data 3 times ');
+				exit_form;
+		end if;
+		End;
+		
+					

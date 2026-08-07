@@ -1,0 +1,75 @@
+	
+-----------------------------------------------------
+RESULT_TEST
+----------------------------------------------------------
+declare 
+	v_tes_ave RESULT_TEST.TEST_AVERAGE%type;
+	v_stu_no students.stu_no%type;
+	TEST_AV RESULT_TEST.TEST_AVERAGE%type;
+	res_ave number;
+	ACCE_STA number;
+	check_re_stu_CO number ;
+RES_STU_NO_INSERT NUMBER:=0;
+begin
+ 	
+	select COUNT(*) into check_re_stu_CO from RESULT_TEST;
+	 for i in(select STU_NO,STU_NAME,STU_AVERAGE,STU_REQUIR_MAJOR from students where STU_NO > check_re_stu_CO )loop
+--	select round(dbms_random.value(20,100),2) into TEST_AV from dual ;
+TEST_AV:=round(30+mod(to_number(to_char(sysdate,'sssss'))*100,71),2);
+	res_ave:=(i.STU_AVERAGE +TEST_AV)/2 ;
+ 	if res_ave >= 60  then
+		ACCE_STA:=1;
+        else 
+		ACCE_STA:=0;
+        end if ;
+
+
+--select into RES_STU_NO_INSERT from RESULT_TEST;
+
+       select COUNT(*) into check_re_stu_CO from RESULT_TEST;
+
+if check_re_stu_CO = 0 then 
+	RES_STU_NO_INSERT:=1;
+else
+	RES_STU_NO_INSERT:=check_re_stu_CO+1;
+end if;
+	insert into RESULT_TEST(STU_NO,STU_NAME,STU_AVERAGE,TEST_AVERAGE,APPLIED_MAJOR,RES_STU_NO,ACCEPTANCE_STATUS)
+		values(i.stu_no,i.STU_NAME,i.STU_AVERAGE,res_ave,i.STU_REQUIR_MAJOR,RES_STU_NO_INSERT,ACCE_STA);
+end loop;
+COMMIT;
+--dbms_output.put_line(sql%rowcount);
+ end;
+
+-----------------------------------------------------------------------------
+
+set serveroutput on;
+---------------------------------------------------
+STUDENTS_AFFAIRS
+----------------------------------------------------------------------
+declare 
+	COLLEGE_ID_ins STUDENTS_AFFAIRS.COLLEGE_ID%type;
+	stu_COMM_ins students.stu_COMM%type;
+	stu_img_ins students.stu_img%type;
+	check_stu_aff_CO number ;
+	AFF_STU_NO_INSERT NUMBER:=0;
+begin
+ 	
+	select COUNT(*) into check_stu_aff_CO from STUDENTS_AFFAIRS;
+	 for i in(select STU_NO,STU_NAME,APPLIED_MAJOR from RESULT_TEST where ACCEPTANCE_STATUS=1 and STU_NO > check_stu_aff_CO )loop
+		select COLLEGE_ID into COLLEGE_ID_ins from MAJORS where MAJOR_id =i.APPLIED_MAJOR ;
+		select stu_COMM,stu_img into stu_COMM_ins,stu_img_ins from students where  stu_no =i.stu_no ;
+		select COUNT(*) into check_stu_aff_CO from STUDENTS_AFFAIRS;
+
+		if check_stu_aff_CO = 0 then 
+			AFF_STU_NO_INSERT:=1;
+		else
+			AFF_STU_NO_INSERT:=check_stu_aff_CO+1;
+		end if;
+		insert into STUDENTS_AFFAIRS(STU_NO,STU_NAME,MAJOR_ID,COLLEGE_ID,AFF_STU_NO,STU_COMM,STU_IMG_AFF)
+		values(i.stu_no,i.STU_NAME,i.APPLIED_MAJOR,COLLEGE_ID_ins,AFF_STU_NO_INSERT,stu_COMM_ins,stu_img_ins);
+	end loop;
+	COMMIT;
+--dbms_output.put_line(sql%rowcount);
+ end;
+/
+ 
